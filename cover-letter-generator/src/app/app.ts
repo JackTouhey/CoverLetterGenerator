@@ -32,6 +32,7 @@ export class App {
   public previousCompanies = signal<string[]>([]);
   public selectedCv: number = -1;
   private isUploadedFileCv = false;
+  public hasUploadedInvalidFile = signal(false);
 
   // Searching for roles fields
   public searchingForRole = signal(false); 
@@ -120,6 +121,7 @@ export class App {
   }
 
   uploadFile(event: Event) {
+    this.hasUploadedInvalidFile.set(false);
     console.log("UploadFile hit");
     const uploadElement = event.target as HTMLInputElement;
     let fileList: FileList | null = uploadElement.files;
@@ -131,9 +133,12 @@ export class App {
     formData.append('file', file, file.name);
     formData.append('isCv', String(this.isUploadedFileCv));
 
-    this.http.post(this.uploadFileUrl, formData)
+    this.http.post<{ message: string }>(this.uploadFileUrl, formData)
       .subscribe(response => {
-        console.log(response);
+        console.log(response.message);
+        if (response.message === 'Invalid') {
+          this.hasUploadedInvalidFile.set(true);
+        }
         this.getCoverLetters();
       });
   }

@@ -18,23 +18,31 @@ routes.get('/getCoverLetters', async (req, res) => {
 
 routes.post('/uploadFile', multerUpload.single('file'), async (req, res) => {
     if (req.file) {
-        console.log('file name ', req.file.originalname);
+        console.log('file type: ', req.file.mimetype);
 
         let fileText: string = '';
+        let validFile = false;
         if (req.file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
             fileText = await ExtractDocxContent(req.file.buffer);
+            validFile = true;
         } else if (req.file.mimetype === 'application/pdf') {
+            validFile = true;
             fileText = await ExtractPdfContent(req.file.buffer);
-        }
-        fileText = fileText.trim();
-        console.log('Char At 1: ' + fileText.charAt(1));
-        console.log("Uploaded file text: " + fileText);
+        } 
 
-        const isCv = req.body.isCv === 'true';
-        await insertFile(req.file.originalname, isCv, fileText);
-        res.status(200).json({ message: req.file.originalname });
+        if (validFile) {
+            fileText = fileText.trim();
+            console.log('Char At 1: ' + fileText.charAt(1));
+            console.log("Uploaded file text: " + fileText);
+
+            const isCv = req.body.isCv === 'true';
+            await insertFile(req.file.originalname, isCv, fileText);
+            res.status(200).json({ message: req.file.originalname });
+        } else {
+            res.status(200).json({ message: 'Invalid' });
+        }
     } else {
-        res.status(200).json({ message: 'Not a file stinky' });
+        res.status(200).json({ message: 'Invalid' });
     }
 });
 
