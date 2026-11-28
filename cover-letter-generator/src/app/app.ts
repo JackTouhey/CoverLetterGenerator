@@ -18,7 +18,6 @@ export class App {
   protected readonly title = signal('cover-letter-generator');
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
-  priorCompanyInput = '';
   private coverLetterUrl = "http://localhost:4201/generateCoverLetter";
   private uploadFileUrl = "http://localhost:4201/uploadFile";
   private getCoverLettersUrl = "http://localhost:4201/getCoverLetters";  
@@ -33,6 +32,7 @@ export class App {
   public previousCompanies = signal<string[]>([]);
   public selectedCv: number = -1;
   private isUploadedFileCv = false;
+  public hasUploadedInvalidFile = signal(false);
 
   // Searching for roles fields
   public searchingForRole = signal(false); 
@@ -42,6 +42,7 @@ export class App {
   public currentRoleIndex = 0;
   public isMoreRoles = signal(true);
   public usingSampleData = signal(false);
+  private rememberPassedRoles = false;
 
   // Cover Letter generation fields
   public acceptedRoles: Role[] = [];
@@ -68,6 +69,10 @@ export class App {
 
   toggleIsCv() {
     this.isUploadedFileCv = this.isUploadedFileCv === false ? true : false;
+  }
+
+  toggleRememberPassedCompanies() {
+    this.rememberPassedRoles = this.rememberPassedRoles === false ? true : false;
   }
 
   getCoverLetters() {
@@ -116,6 +121,7 @@ export class App {
   }
 
   uploadFile(event: Event) {
+    this.hasUploadedInvalidFile.set(false);
     console.log("UploadFile hit");
     const uploadElement = event.target as HTMLInputElement;
     let fileList: FileList | null = uploadElement.files;
@@ -127,9 +133,12 @@ export class App {
     formData.append('file', file, file.name);
     formData.append('isCv', String(this.isUploadedFileCv));
 
-    this.http.post(this.uploadFileUrl, formData)
+    this.http.post<{ message: string }>(this.uploadFileUrl, formData)
       .subscribe(response => {
-        console.log(response);
+        console.log(response.message);
+        if (response.message === 'Invalid') {
+          this.hasUploadedInvalidFile.set(true);
+        }
         this.getCoverLetters();
       });
   }
@@ -221,6 +230,9 @@ export class App {
         this.insertCompany(this.generatedCompanyNames[roleIndex]);
       }
       roleIndex++;
+    }
+    for (const company of this.passedRoles) {
+      this.insertCompany(company.companyName);
     }
   }
 
