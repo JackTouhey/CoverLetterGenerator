@@ -18,7 +18,6 @@ export class App {
   protected readonly title = signal('cover-letter-generator');
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
-  priorCompanyInput = '';
   private coverLetterUrl = "http://localhost:4201/generateCoverLetter";
   private uploadFileUrl = "http://localhost:4201/uploadFile";
   private getCoverLettersUrl = "http://localhost:4201/getCoverLetters";  
@@ -42,6 +41,7 @@ export class App {
   public currentRoleIndex = 0;
   public isMoreRoles = signal(true);
   public usingSampleData = signal(false);
+  private rememberPassedRoles = false;
 
   // Cover Letter generation fields
   public acceptedRoles: Role[] = [];
@@ -68,6 +68,10 @@ export class App {
 
   toggleIsCv() {
     this.isUploadedFileCv = this.isUploadedFileCv === false ? true : false;
+  }
+
+  toggleRememberPassedCompanies() {
+    this.rememberPassedRoles = this.rememberPassedRoles === false ? true : false;
   }
 
   getCoverLetters() {
@@ -221,6 +225,9 @@ export class App {
         this.insertCompany(this.generatedCompanyNames[roleIndex]);
       }
       roleIndex++;
+    }
+    for (const company of this.passedRoles) {
+      this.insertCompany(company.companyName);
     }
   }
 
