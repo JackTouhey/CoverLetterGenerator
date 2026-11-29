@@ -4,48 +4,44 @@
 
 <main class="main">
   <div class="col-12 d-flex flex-row justify-content-center">
-    <div class="d-flex flex-column col-11 justify-content-center border border-secondary-subtle">
+    <div class="d-flex flex-column col-11 justify-content-center border border-secondary-subtle p-2">      
+      <!-- Role Search -->
       @if ((!searchingForRole() && !areRolesFound()) && !usingSampleData()) {
-        @if (!usingSampleData()) {
-          <button (click)="populateTestData()" class="border border-black rounded col-12 mb-2">Populate Test Data</button>
-        }
-        
-        <div class="d-flex flex-row col-12 justify-content-evenly">
-          <div class="col-4 d-flex flex-row justify-content-center align-items-center mx-auto form-switch p-0">
-            <label for="cvSwitch" class="me-2">Is file CV:</label>
-            <input id="cvSwitch" type="checkbox" class="form-check-input m-0" role="switch" (change)="toggleIsCv()">
-          </div>
-          <div class="col-4 d-flex flex-row justify-content-center align-items-center mx-auto form-switch p-0">
-            <label for="rememberPassedCompanies" class="me-2">Remember passed companies: </label>
-            <input id="rememberPassedCompanies" type="checkbox" class="form-check-input m-0" role="switch" (change)="toggleRememberPassedCompanies()">
-          </div>
-          <div class="col-4 d-flex flex-column justify-content-center mx-auto">
-            <div class="col-12 d-flex flex-row justify-content-center mx-auto align-items-center">
-              <label for="upload" class="me-1">Upload Files: </label>
-              <input id="upload" type="file" class="file-upload border border-black rounded" (change)="uploadFile($event)">
-            </div><br/>
+      <!-- File Upload -->
+      <div class="col-12 d-flex flex-row m-2 p-2">
+        <h2 class="m2 p-2">1. Upload prior cover letters and CV's as training data:</h2>
+          <div class="col-6 d-flex flex-row mx-auto align-items-center">
+            <div class="col-2 d-flex flex-row justify-content-center align-items-center ms-6 form-switch p-0">
+              <label for="cvSwitch" class="me-2">Is file CV:</label>
+              <input id="cvSwitch" type="checkbox" class="form-check-input m-0" role="switch" (change)="toggleIsCv()">
+            </div>
+            <input id="upload" type="file" class="file-upload border border-black rounded my-auto" (change)="uploadFile($event)">
             @if (hasUploadedInvalidFile()) {
-              <p class="text-danger mx-auto">Please upload PDF or docx</p>
+              <p class="text-danger my-auto ms-2">Please upload PDF or docx</p>
             }
           </div>
-        </div>
-        
-        <br/>
-
-        <div class="col-12 d-flex flex-row justify-content-evenly">
-          <div class="col-4 d-flex flex-column">
-            <div (click)="selectAllCoverLetters()" class="d-flex flex-row justify-content-left user-select-none ms-4 ps-2">
-              @if (selectedFiles.length === files.length) {
-                <i class="fa-solid fa-circle my-auto"></i>
-              } @else {
-                <i class="fa-regular fa-circle my-auto"></i>
-              } 
-              <p class="my-auto">Select All</p>
+      </div>
+      
+      <!-- Training Data Selection -->
+      <div class="col-12 d-flex flex-row flex-wrap m-2 p-2">        
+          <h2 class="m2 p-2 col-12">2. Select training data:</h2>
+          <div class="col-6 d-flex flex-column ">
+            <div class="d-flex flex-row col-12 ">
+              <div (click)="selectAllCoverLetters()" class="d-flex flex-row justify-content-left user-select-none ms-4 ps-2 col-2">
+                @if (selectedCoverLetters.length === coverLetters.length) {
+                  <i class="fa-solid fa-circle my-auto"></i>
+                } @else {
+                  <i class="fa-regular fa-circle my-auto"></i>
+                } 
+                <p class="my-auto">Select All</p>
+              </div>
+              <h4 class="col-7 text-center">Cover Letters</h4>
+              <div class="col-3"></div>
             </div>
             <ul>
-              @for (file of files; track file.id) {
+              @for (file of coverLetters; track file.id) {
                 <li class="col-12 d-flex justify-content-start border border-black rounded mt-1 user-select-none" (click)="selectCoverLetter(file.id)">
-                    @if (selectedFiles.includes(file.id)) {
+                    @if (selectedCoverLetters.includes(file.id)) {
                       <i class="fa-solid fa-circle my-auto"></i>
                     } @else {
                       <i class="fa-regular fa-circle my-auto"></i>
@@ -57,10 +53,11 @@
               }
             </ul>
           </div>
-          <div class="col-4 d-flex flex-column">
+          <div class="col-6 d-flex flex-column">
+            <h4 class="text-center">CVs</h4>
             <ul>
               @for (file of cvs; track file.id) {
-                <li class="col-12 d-flex justify-content-start border border-black rounded mt-2 user-select-none" (click)="selectCv(file.id)">
+                <li class="col-11 d-flex justify-content-start border border-black rounded mt-1 user-select-none" (click)="selectCv(file.id)">
                     @if (selectedCv === file.id) {
                       <i class="fa-solid fa-circle my-auto"></i>
                     } @else {
@@ -73,85 +70,110 @@
               }
             </ul>
           </div>
-          <div class="col-4 d-flex flex-column align-items-center">
-            <h4>Previous Companies</h4>
-            <div class="col-8 d-flex flex-column justify-content-left ps-5">
-              <form (submit)="insertPriorCompany($event)" class="col-8 d-flex flex-row justify-content-between" >
-                <input name="priorCompanyInput" type="text" class="border border-black-subtle rounded">
-                <button type="submit" class="border border-black rounded px-1">Add</button>
-              </form>
-              @for (company of previousCompanies(); track company) {
-                <div class="col-12 d-flex flex-row">
-                  <i (click)="deletePriorCompany(company)" class="fa-solid fa-x my-auto"></i>
-                  <p class="ms-2 my-auto">{{ company }}</p>
-                </div>
-              }
+          @if (!usingSampleData()) {
+            <button (click)="populateTestData()" class="border border-black rounded col-12 mb-2">Populate Test Data</button>
+          }
+      </div>
+
+      <!-- Prior company Exclusion -->
+      <div class="col-12 d-flex flex-row flex-wrap m-2 p-2">
+        <h2 class="m2 p-2 col-4">3. Exclude Specific Companies: </h2>
+        <form (submit)="insertPriorCompany($event)" class="col-4 d-flex flex-row py-3 justify-content-center" >
+          <input name="priorCompanyInput" type="text" class="border border-black-subtle rounded col-8 me-2">
+          <button type="submit" class="border border-black rounded px-1">Add</button>
+        </form>
+        <div class="col-4"></div>
+        <div class="col-12 d-flex flex-row flex-wrap ps-3">
+          @for (company of previousCompanies(); track company) {
+            <div class="col-2 d-flex flex-row">
+              <i (click)="deletePriorCompany(company)" class="fa-solid fa-x my-auto"></i>
+              <p class="ms-2 my-auto">{{ company }}</p>
             </div>
-            
-          </div>
+          }
         </div>
-      }
-      
-      <br/>
+      </div>
 
-      <div class="col-12 d-flex flex-column justify-content-center">
-
+      <div class="col-12 d-flex flex-row flex-wrap m-2 p-2">
+        <h2 class="m2 p-2 col-4">4. Search for roles: </h2>
         @if (searchingForRole()) {
           <i class="fa-solid fa-spinner fa-spin align-self-center"></i>
         } @else if (!usingSampleData() && !areRolesFound()) {
-          <button (click)="searchForRole()" class="border border-black rounded">Search for Roles</button>
+          <button (click)="searchForRole()" class="border border-black rounded col-12">Search for Roles</button>
         }
+      </div>
+      }
 
-        @if (areRolesFound()) {
-          @if (isMoreRoles()) {
-            <p>Company Name: {{ rolesFound[currentRoleIndex].companyName }}</p><br/>
-            <p>Role Description: {{ rolesFound[currentRoleIndex].description }}</p><br/>
-            @if (rolesFound[currentRoleIndex].url !== undefined) {
-              <a [href]="rolesFound[currentRoleIndex].url"><p>{{ rolesFound[currentRoleIndex].url }}</p></a><br/>
-            }
-
-            <div class="d-flex flex-row justify-content-evenly col-12 mb-3">
-              <div class="d-flex flex-column col-5">
-                <button (click)="passRole()" class="border border-black rounded col-5 mx-auto">Pass role</button>
-              </div>
-              <div class="d-flex flex-column justify-content-center col-5">
-                <button (click)="acceptRole()" class="border border-black rounded col-5 mx-auto">Accept role</button>
-              </div>
+      <!-- Cover Letter Generation -->
+      @if (areRolesFound()) {
+        <div class="col-12 d-flex flex-column justify-content-center">
+        <!-- Role Selection -->
+        @if (isMoreRoles()) {
+          <div class="col-12 d-flex flex-row flex-wrap m-2 p-2 form-switch">
+            <h2 class="m2 p-2 col-12">5. Select which roles to appy to:</h2>
+            <div class="col-12 d-flex flex-row ms-2 align-items-center form-switch p-0">
+              <label for="rememberPassedCompanies" class="me-2 my-auto">Remember passed companies: </label>
+              <input id="rememberPassedCompanies" type="checkbox" class="form-check-input m-0" role="switch" (change)="toggleRememberPassedCompanies()">
             </div>
-          } @else {
-            <p class="align-self-center">No more roles to assess</p>
-          }
-          <div class="d-flex flex-row justify-content-evenly col-12 mb-3">
-            <div class="d-flex flex-column col-5">
-              <h4 class="mx-auto mb-0">Passed Roles</h4><hr>
-                @for (role of passedRoles; track role.companyName) {
-                  <p class="mx-auto">{{ role.companyName }}</p>
-                }
+            <div class="d-flex flex-column col-12 ms-2">
+              <div class="col-12 my-2 d-flex align-items-baseline gap-2 ">
+                <b class="col-1 d-flex flex-row">Company {{ currentRoleIndex + 1 }} of {{ rolesFound.length }}:</b>
+                <span>{{ rolesFound[currentRoleIndex].companyName }}</span>
               </div>
-              <div class="d-flex flex-column justify-content-center col-5">
-                <h4 class="mx-auto mb-0">Accepted Roles</h4><hr>
-                @for (role of acceptedRoles; track role.companyName) {
-                  <p class="mx-auto">{{ role.companyName }}</p>
-                }
+              
+              <p>{{ rolesFound[currentRoleIndex].description }}</p>
+              @if (rolesFound[currentRoleIndex].url !== undefined) {
+                <a [href]="rolesFound[currentRoleIndex].url"><p>{{ rolesFound[currentRoleIndex].url }}</p></a><br/>
+              }
+
+              <div class="d-flex flex-row justify-content-evenly col-12 mb-3">
+                <div class="d-flex flex-column col-5">
+                  <button (click)="passRole()" class="border border-black rounded col-5 mx-auto">Pass role</button>
+                </div>
+                <div class="d-flex flex-column justify-content-center col-5">
+                  <button (click)="acceptRole()" class="border border-black rounded col-5 mx-auto">Accept role</button>
+                </div>
               </div>
+
+            </div>
           </div>
           
+
           
-          @if (generatingCoverLetters()) {
-            <i class="fa-solid fa-spinner fa-spin align-self-center"></i>
-          } @else {
-            @if (coverLetterGenerated()){
-              <button (click)="downloadCoverLetter()" class="border border-black rounded bg-success-subtle">Download Cover Letters</button>
-            } @else if(!isMoreRoles()) {
-              <button (click)="generateCoverLetter()" class="border border-black rounded">Generate Cover Letters</button>
-            }
+        } @else {
+          <div class="col-12 d-flex flex-row flex-wrap m-2 p-2">
+            <h2 class="m2 p-2 col-12">5. Select which roles to appy to:</h2>
+            <p class="col-12 text-center">No more roles to assess</p>
+          </div>
+          
+        }
+        <div class="d-flex flex-row justify-content-evenly col-12 mb-3">
+          <div class="d-flex flex-column col-5">
+            <h4 class="mx-auto mb-0">Passed Roles</h4><hr>
+              @for (role of passedRoles; track role.companyName) {
+                <p class="mx-auto">{{ role.companyName }}</p>
+              }
+            </div>
+            <div class="d-flex flex-column justify-content-center col-5">
+              <h4 class="mx-auto mb-0">Accepted Roles</h4><hr>
+              @for (role of acceptedRoles; track role.companyName) {
+                <p class="mx-auto">{{ role.companyName }}</p>
+              }
+            </div>
+        </div>
+        
+        @if (generatingCoverLetters()) {
+          <i class="fa-solid fa-spinner fa-spin align-self-center"></i>
+        } @else {
+          @if (coverLetterGenerated()){
+            <button (click)="downloadCoverLetter()" class="border border-black rounded bg-success-subtle">Download Cover Letters</button>
+          } @else if(!isMoreRoles()) {
+            <button (click)="generateCoverLetter()" class="border border-black rounded">Generate Cover Letters</button>
           }
         }
-        
-      </div>
-      
+        </div>
+      }
 
-    </div>
+      </div> 
   </div>
   
   
