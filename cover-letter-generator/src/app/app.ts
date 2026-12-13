@@ -26,8 +26,8 @@ export class App {
   private deleteCompanyAppliedToUrl = "http://localhost:4201/deleteCompanyAppliedTo"
 
   // Uploaded file selection fields
-  public selectedFiles: number[] = [];
-  public files: CoverLetter[] = [];
+  public selectedCoverLetters: number[] = [];
+  public coverLetters: CoverLetter[] = [];
   public cvs: CoverLetter[] = [];
   public previousCompanies = signal<string[]>([]);
   public selectedCv: number = -1;
@@ -53,8 +53,8 @@ export class App {
 
   async ngOnInit() {
     await this.getCoverLetters();
-    for (const file of this.files) {
-      this.selectedFiles.push(file.id);
+    for (const file of this.coverLetters) {
+      this.selectedCoverLetters.push(file.id);
     }
     this.cdr.detectChanges();
   }
@@ -77,38 +77,38 @@ export class App {
 
   getCoverLetters() {
     this.cvs = [];
-    this.files = [];
+    this.coverLetters = [];
     this.http.get< { coverLetters: CoverLetter[], previousCompanies: string[] }>(this.getCoverLettersUrl)
         .subscribe(response => {
           for (const file of response.coverLetters) {
             if (file.isCv) {
               this.cvs.push(file);
             } else {
-              this.files.push(file);
+              this.coverLetters.push(file);
             }
           }
           this.previousCompanies.set(response.previousCompanies);
-          this.files.sort((a, b) => a.id - b.id);
+          this.coverLetters.sort((a, b) => a.id - b.id);
           this.cvs.sort((a, b) => a.id - b.id);
           this.cdr.detectChanges();
         });
   }
 
   selectCoverLetter(fileId: number) {
-    if (this.selectedFiles.includes(fileId)) {
-      this.selectedFiles.splice(this.selectedFiles.indexOf(fileId), 1);
+    if (this.selectedCoverLetters.includes(fileId)) {
+      this.selectedCoverLetters.splice(this.selectedCoverLetters.indexOf(fileId), 1);
     } else {
-      if (this.selectedFiles.length < 16) {
-        this.selectedFiles.push(fileId);
+      if (this.selectedCoverLetters.length < 16) {
+        this.selectedCoverLetters.push(fileId);
       }
     }
   }
 
   selectAllCoverLetters() {
-    if (this.selectedFiles.length === this.files.length) {
-      this.selectedFiles = [];
+    if (this.selectedCoverLetters.length === this.coverLetters.length) {
+      this.selectedCoverLetters = [];
     } else {
-      this.selectedFiles = this.files.map(o => o.id);
+      this.selectedCoverLetters = this.coverLetters.map(o => o.id);
     }
   }
 
@@ -194,8 +194,8 @@ export class App {
     let coverLetterBodies: string[] = [];
 
     // Should be refactored to prevent nested loops
-    for (const id of this.selectedFiles) {
-      for (const file of this.files) {
+    for (const id of this.selectedCoverLetters) {
+      for (const file of this.coverLetters) {
         if (file.id === id) {
           coverLetterBodies.push(file.text);
         }
