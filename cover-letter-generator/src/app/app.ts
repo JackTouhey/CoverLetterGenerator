@@ -7,6 +7,7 @@ import { CoverLetter } from '../model/coverLetter';
 import { saveAs } from 'file-saver';
 import { Role } from '../model/role';
 import sampleRoles from '../testing/sampleRoles.json';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -16,14 +17,19 @@ import sampleRoles from '../testing/sampleRoles.json';
 })
 export class App {
   protected readonly title = signal('cover-letter-generator');
-  private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
+  
+  // Http fields
+  private http = inject(HttpClient);
   private coverLetterUrl = "http://localhost:4201/generateCoverLetter";
   private uploadFileUrl = "http://localhost:4201/uploadFile";
   private getCoverLettersUrl = "http://localhost:4201/getCoverLetters";  
   private searchForRoleUrl = "http://localhost:4201/searchForRole";
   private insertCompanyAppliedToUrl = "http://localhost:4201/insertCompanyAppliedTo";
-  private deleteCompanyAppliedToUrl = "http://localhost:4201/deleteCompanyAppliedTo"
+  private deleteCompanyAppliedToUrl = "http://localhost:4201/deleteCompanyAppliedTo";
+  private roleSearchSubscription?: Subscription;
+  private generationSubscription?: Subscription;
+
 
   // Uploaded file selection fields
   public selectedCoverLetters: number[] = [];
@@ -53,12 +59,37 @@ export class App {
 
   async ngOnInit() {
     await this.getCoverLetters();
-    for (const file of this.coverLetters) {
-      this.selectedCoverLetters.push(file.id);
-    }
+    this.selectAllCoverLetters()
     this.cdr.detectChanges();
   }
 
+  selectAllCoverLetters() {
+    this.selectedCoverLetters = this.coverLetters.map(o => o.id);
+  }
+
+  reset() {
+    this.roleSearchSubscription?.unsubscribe();
+    this.generationSubscription?.unsubscribe();
+
+    this.searchingForRole.set(false);
+    this.areRolesFound.set(false);
+    this.isMoreRoles.set(true);
+    this.usingSampleData.set(false);
+    this.coverLetterGenerated.set(false);
+    this.generatingCoverLetters.set(false);
+
+    this.rolesFound = [];
+    this.currentRoleIndex = 0;
+    this.acceptedRoles = [];
+    this.passedRoles = [];
+    this.coverLetterBlobs = [];
+    this.generatedCompanyNames = [];
+    this.rememberPassedRoles = false;
+
+    this.selectAllCoverLetters();
+    this.getCoverLetters();
+    this.cdr.detectChanges();
+  }
   populateTestData() {
     this.rolesFound = sampleRoles.roles;
     this.currentRoleIndex = 0;
@@ -104,11 +135,11 @@ export class App {
     }
   }
 
-  selectAllCoverLetters() {
+  clickSelectAllCoverLetters() {
     if (this.selectedCoverLetters.length === this.coverLetters.length) {
       this.selectedCoverLetters = [];
     } else {
-      this.selectedCoverLetters = this.coverLetters.map(o => o.id);
+      this.selectAllCoverLetters()
     }
   }
 
@@ -161,7 +192,7 @@ export class App {
 
   searchForRole() {
     this.searchingForRole.set(true);
-    this.http.get<{ roles: Role[] }>(this.searchForRoleUrl)
+    this.roleSearchSubscription = this.http.get<{ roles: Role[] }>(this.searchForRoleUrl)
         .subscribe(response => {
           this.rolesFound = response.roles;
           this.currentRoleIndex = 0;
@@ -208,7 +239,7 @@ export class App {
     }
 
     this.generatingCoverLetters.set(true);
-    this.http.post<{ files: string[], companyNames: string[] }>(this.coverLetterUrl, { files: coverLetterBodies, roles: this.acceptedRoles })
+    this.generationSubscription = this.http.post<{ files: string[], companyNames: string[] }>(this.coverLetterUrl, { files: coverLetterBodies, roles: this.acceptedRoles })
         .subscribe(response => {
             response.files.forEach(b64 => {
               const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
@@ -231,8 +262,10 @@ export class App {
       }
       roleIndex++;
     }
-    for (const company of this.passedRoles) {
-      this.insertCompany(company.companyName);
+    if (this.rememberPassedRoles) {
+      for (const company of this.passedRoles) {
+        this.insertCompany(company.companyName);
+      }
     }
   }
 

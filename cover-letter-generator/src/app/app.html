@@ -4,7 +4,8 @@
 
 <main class="main">
   <div class="col-12 d-flex flex-row justify-content-center">
-    <div class="d-flex flex-column col-11 justify-content-center border border-secondary-subtle p-2">      
+    <div class="d-flex flex-column col-11 justify-content-center border border-secondary-subtle p-2">     
+      <button (click)="reset()" class="border border-black rounded col-2 btn btn-danger ms-auto">Reset</button> 
       <!-- Role Search -->
       @if ((!searchingForRole() && !areRolesFound()) && !usingSampleData()) {
       <!-- File Upload -->
@@ -22,12 +23,12 @@
           </div>
       </div>
       
-      <!-- Training Data Selection -->
+      <!-- Context Data Selection -->
       <div class="col-12 d-flex flex-row flex-wrap m-2 p-2">        
-          <h2 class="m2 p-2 col-12">2. Select training data:</h2>
+          <h2 class="m2 p-2 col-12">2. Select context data:</h2>
           <div class="col-6 d-flex flex-column ">
             <div class="d-flex flex-row col-12 ">
-              <div (click)="selectAllCoverLetters()" class="d-flex flex-row justify-content-left user-select-none ms-4 ps-2 col-2">
+              <div (click)="clickSelectAllCoverLetters()" class="d-flex flex-row justify-content-left user-select-none ms-4 ps-2 col-2">
                 @if (selectedCoverLetters.length === coverLetters.length) {
                   <i class="fa-solid fa-circle my-auto"></i>
                 } @else {
