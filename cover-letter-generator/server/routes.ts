@@ -65,7 +65,7 @@ routes.post('/generateCoverLetter', async (req, res) => {
 });
 
 routes.post('/searchForRole', async (req, res) => {
-    const roleType = req.body.roleType;
+    const roleType = req.body.roleType !== '' ? req.body.roleType : 'Junior software development';
     const companiesAppliedTo: string[] = await getCompaniesAppliedTo();
     const response = await searchForRoles(roleType, companiesAppliedTo);
     res.status(200).json({ roles: response });
