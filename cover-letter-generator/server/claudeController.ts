@@ -63,9 +63,10 @@ export async function uploadFile(input: Express.Multer.File): Promise<string> {
     return uploadedFile.id !== undefined ? uploadedFile.id : "id was not string :("; 
 }
 
-export async function searchForRoles(companiesAppliedTo: string[]): Promise<Role[]> {
+export async function searchForRoles(roleType: string, companiesAppliedTo: string[]): Promise<Role[]> {
     const promptPath = process.env['ROLE_SEARCH_PROMPT_PATH'] !== undefined ? process.env['ROLE_SEARCH_PROMPT_PATH'] : '';
     let promptContent = await getPrompt(promptPath);
+    promptContent += roleType;
     promptContent += '\n\nThe following companies have already been applied to. If you find a posting for one of these, move on to the next best candidate. \n';
     for (const companyName of companiesAppliedTo) {
         promptContent += companyName + '\n';

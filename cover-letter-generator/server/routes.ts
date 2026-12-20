@@ -4,6 +4,7 @@ import { getCoverLetters, insertFile, getCompaniesAppliedTo, insertCompanyApplie
 import multer from 'multer';
 import { buildDocumentsFromRoles } from './documentBuilder';
 import { ExtractDocxContent, ExtractPdfContent } from './utils/fileStringExtraction';
+import { roleSchema } from './utils/JSONSchemas';
 
 export const routes = express.Router();
 const multerUpload = multer({ storage: multer.memoryStorage() });
@@ -63,9 +64,10 @@ routes.post('/generateCoverLetter', async (req, res) => {
     res.status(200).json({ files: docsAsBase64, companyNames: companyNames });
 });
 
-routes.get('/searchForRole', async (req, res) => {
+routes.post('/searchForRole', async (req, res) => {
+    const roleType = req.body.roleType;
     const companiesAppliedTo: string[] = await getCompaniesAppliedTo();
-    const response = await searchForRoles(companiesAppliedTo);
+    const response = await searchForRoles(roleType, companiesAppliedTo);
     res.status(200).json({ roles: response });
 });
 

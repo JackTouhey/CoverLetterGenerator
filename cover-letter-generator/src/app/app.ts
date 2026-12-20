@@ -30,7 +30,6 @@ export class App {
   private roleSearchSubscription?: Subscription;
   private generationSubscription?: Subscription;
 
-
   // Uploaded file selection fields
   public selectedCoverLetters: number[] = [];
   public coverLetters: CoverLetter[] = [];
@@ -39,6 +38,7 @@ export class App {
   public selectedCv: number = -1;
   private isUploadedFileCv = false;
   public hasUploadedInvalidFile = signal(false);
+  public roleTypeInput = signal('');
 
   // Searching for roles fields
   public searchingForRole = signal(false); 
@@ -90,6 +90,7 @@ export class App {
     this.getCoverLetters();
     this.cdr.detectChanges();
   }
+  
   populateTestData() {
     this.rolesFound = sampleRoles.roles;
     this.currentRoleIndex = 0;
@@ -192,7 +193,7 @@ export class App {
 
   searchForRole() {
     this.searchingForRole.set(true);
-    this.roleSearchSubscription = this.http.get<{ roles: Role[] }>(this.searchForRoleUrl)
+    this.roleSearchSubscription = this.http.post<{ roles: Role[] }>(this.searchForRoleUrl, { roleType: this.roleTypeInput() })
         .subscribe(response => {
           this.rolesFound = response.roles;
           this.currentRoleIndex = 0;
