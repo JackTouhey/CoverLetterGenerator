@@ -40,6 +40,10 @@ export class App {
   public hasUploadedInvalidFile = signal(false);
   public roleTypeInput = signal('');
   public roleLocationInput = signal('');
+  public remoteAllowed: boolean = true;
+  public hybridAllowed: boolean = true;
+  public inPersonAllowed: boolean = true;
+
 
   // Searching for roles fields
   public searchingForRole = signal(false); 
@@ -98,6 +102,18 @@ export class App {
     this.areRolesFound.set(true);
     this.searchingForRole.set(false);
     this.usingSampleData.set(true);
+  }
+
+  toggleRemoteAllowed() {
+    this.remoteAllowed = this.remoteAllowed === false ? true : false;
+  }
+
+  toggleHybridAllowed() {
+    this.hybridAllowed = this.hybridAllowed === false ? true : false;
+  }
+
+  toggleInPersonAllowed() {
+    this.inPersonAllowed = this.inPersonAllowed === false ? true : false;
   }
 
   toggleIsCv() {
@@ -194,7 +210,12 @@ export class App {
 
   searchForRole() {
     this.searchingForRole.set(true);
-    this.roleSearchSubscription = this.http.post<{ roles: Role[] }>(this.searchForRoleUrl, { roleType: this.roleTypeInput(), roleLocation: this.roleLocationInput() })
+    const inPersonRequirements = [
+      this.remoteAllowed ? 'Remote' : '',
+      this.hybridAllowed ? 'Hybrid' : '',
+      this.inPersonAllowed ? 'In Person' : ''
+    ].filter(Boolean);
+    this.roleSearchSubscription = this.http.post<{ roles: Role[] }>(this.searchForRoleUrl, { roleType: this.roleTypeInput(), roleLocation: this.roleLocationInput(), inPersonRequirements: inPersonRequirements })
         .subscribe(response => {
           this.rolesFound = response.roles;
           this.currentRoleIndex = 0;

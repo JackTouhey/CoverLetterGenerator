@@ -68,7 +68,8 @@ routes.post('/searchForRole', async (req, res) => {
     const roleType = req.body.roleType !== '' ? req.body.roleType : 'Junior software development roles with string ties to Healthcare';
     const roleLocation = req.body.roleLocation !== '' ? req.body.roleLocation : 'In order of preference: 1. Sunshine Coast - Australia, 2. Brisbane - Australia, 3. Wellington - New Zealand';
     const companiesAppliedTo: string[] = await getCompaniesAppliedTo();
-    const response = await searchForRoles(roleType, roleLocation, companiesAppliedTo);
+    // Should be validating inPersonrequirements first
+    const response = await searchForRoles(roleType, roleLocation, req.body.inPersonRequirements, companiesAppliedTo);
     res.status(200).json({ roles: response });
 });
 

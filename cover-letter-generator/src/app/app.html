@@ -9,6 +9,7 @@
       <!-- Role Search Configuration -->
       @if ((!searchingForRole() && !areRolesFound()) && !usingSampleData()) {
 
+        <!-- Role Description -->
       <div class="col-12 d-flex flex-row m-2 p-2">
         <h2 class="m2 p-2">Describe the role you are looking for: </h2>
         <div class="col-6 d-flex flex-row py-3 justify-content-center">
@@ -21,7 +22,21 @@
           <input [(ngModel)]="roleLocationInput" type="text" class="border border-black-subtle rounded col-12 mx-2">
         </div>
       </div>
-
+      <div class="col-12 d-flex flex-row m-2 p-2">
+        <h2 class="m2 p-2">In person requirements:</h2>
+        <div class="col-2 d-flex flex-row justify-content-center align-items-center ms-6 form-switch p-0">
+          <label for="remoteSwitch" class="me-2">Remote:</label>
+          <input id="remoteSwitch" type="checkbox" class="form-check-input m-0" role="switch" (change)="toggleRemoteAllowed()" checked>
+        </div>
+        <div class="col-2 d-flex flex-row justify-content-center align-items-center ms-6 form-switch p-0">
+          <label for="hybridSwitch" class="me-2">Hybrid:</label>
+          <input id="hybridSwitch" type="checkbox" class="form-check-input m-0" role="switch" (change)="toggleHybridAllowed()" checked>
+        </div>
+        <div class="col-2 d-flex flex-row justify-content-center align-items-center ms-6 form-switch p-0">
+          <label for="inPersonSwitch" class="me-2">In Person:</label>
+          <input id="inPersonSwitch" type="checkbox" class="form-check-input m-0" role="switch" (change)="toggleInPersonAllowed()" checked>
+        </div>
+      </div>
 
       <!-- File Upload -->
       <div class="col-12 d-flex flex-row m-2 p-2">
