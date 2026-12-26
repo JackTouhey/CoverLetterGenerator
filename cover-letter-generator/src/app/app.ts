@@ -39,6 +39,7 @@ export class App {
   private isUploadedFileCv = false;
   public hasUploadedInvalidFile = signal(false);
   public roleTypeInput = signal('');
+  public roleLocationInput = signal('');
 
   // Searching for roles fields
   public searchingForRole = signal(false); 
@@ -193,7 +194,7 @@ export class App {
 
   searchForRole() {
     this.searchingForRole.set(true);
-    this.roleSearchSubscription = this.http.post<{ roles: Role[] }>(this.searchForRoleUrl, { roleType: this.roleTypeInput() })
+    this.roleSearchSubscription = this.http.post<{ roles: Role[] }>(this.searchForRoleUrl, { roleType: this.roleTypeInput(), roleLocation: this.roleLocationInput() })
         .subscribe(response => {
           this.rolesFound = response.roles;
           this.currentRoleIndex = 0;
